@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment Receipt</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #000000;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;   /* center horizontally */
+      align-items: center;       /* center vertically */
+    }
+
+    .container {
+      background: #F8EEDF;
+      padding: 30px 20px;
+      border-radius: 12px;
+      width: 70%;
+      box-sizing: border-box;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    h2 { margin-bottom: 20px; color: #333; }
+    button {
+      margin: 10px 0;
+      padding: 14px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      width: 100%;
+    }
+    .cash { background: #4CAF50; }
+    .card { background: #2196F3; }
+    button:hover { opacity: 0.9; }
+
+    .receipt-box {
+      background: #F8EEDF;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      padding: 15px;
+      width: 70%;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .center { text-align: center; }
+    .small { font-size: 12px; }
+    .line {
+      border-top: 1px dashed #000;
+      margin: 8px 0;
+    }
+    .receipt-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .receipt-box ul li {
+      display: flex;
+      justify-content: space-between;
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Payment Options -->
+  <div class="container" id="paymentScreen">
+    <h2>Select Payment</h2>
+    <button class="cash" onclick="showReceipt('Cash')">💵 Cash</button>
+    <button class="card" onclick="showReceipt('Card')">💳 Card</button>
+  </div>
+
+  <!-- Screen 2: Receipt -->
+  <div class="container" id="receiptScreen" style="display: none;">
+    <div class="receipt-box">
+      <h3 class="center">CAFE🏨RECEIPT</h3>
+      <p class="center small">123 ILOILO, CITY</p>
+      <p class="center small">Tel: 123-456-7890</p>
+
+      <div class="line"></div>
+      <p>Name: <span id="customer"></span></p>
+      <p>Date & Time: <span id="datetime"></span></p>
+      <p>Address: <span id="address"></span></p>
+      <p>Contact: <span id="contact"></span></p>
+      <p>Payment: <span id="method"></span></p>
+
+      <div class="line"></div>
+      <p class="label">Orders:</p>
+      <ul id="orderList"></ul>
+
+      <div class="line"></div>
+      <p><strong>Total: ₱ <span id="total"></span></strong></p>
+      <div class="line"></div>
+
+      <p class="center small">PLEASE VISIT US AGAIN</p>
+      <p class="center small">THANK YOU!</p>
+    </div>
+  </div>
+
+  <script>
+  const urlParams = new URLSearchParams(window.location.search);
+const customer = decodeURIComponent(urlParams.get('customer') || '');
+const address = decodeURIComponent(urlParams.get('address') || '');
+const contact = decodeURIComponent(urlParams.get('contact') || '');
+const orders = decodeURIComponent(urlParams.get('orders') || '');
+const total = parseFloat(urlParams.get('amount')) || 0;
+
+// Fill receipt fields
+document.getElementById("customer").innerText = customer || "N/A";
+document.getElementById("address").innerText = address || "N/A";
+document.getElementById("contact").innerText = contact || "N/A";
+document.getElementById("datetime").innerText = new Date().toLocaleString();
+
+// Orders
+const orderList = document.getElementById("orderList");
+if (orders) {
+    const items = orders.split(",");
+    items.forEach(item => {
+        if (!item) return;
+        const li = document.createElement("li");
+        li.textContent = item.trim();
+        orderList.appendChild(li);
+    });
+} else {
+    orderList.innerHTML = "<li>No items</li>";
+}
+
+document.getElementById("total").innerText = total.toFixed(2);
+
+function showReceipt(method) {
+    document.getElementById("paymentScreen").style.display = "none";
+    document.getElementById("receiptScreen").style.display = "block";
+    document.getElementById("method").innerText = method;
+}
+</script>
+</body>
+</html>
